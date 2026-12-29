@@ -38,6 +38,53 @@ console.log(results.preciseWords);  // in words
 
 ```
 
+### Laps
+
+Record split times along the way without stopping the timer. The first
+argument is the timer name, the second is an optional label. For the
+default timer, pass `undefined` as the name.
+
+```js
+const perf = require('execution-time')();
+
+perf.start('import');
+await readFile();
+const read = perf.lap('import', 'read');   // read.time is the split
+await parse();
+perf.lap('import', 'parse');
+
+const results = perf.stop('import');
+console.log(results.time);        // total time in milliseconds
+console.log(results.laps);        // [{label: 'read', time, totalTime, words, ...}, ...]
+```
+
+Each lap has `label`, `time` (since the previous lap, or since start for
+the first one), `totalTime` (since start), and the same `words`,
+`preciseWords` and `verboseWords` fields that `stop()` returns, describing
+the split. `stop()` now also returns the recorded `laps`. Starting a timer
+again clears its laps.
+
+### Measure a function
+
+`measure` times a sync or async function for you and resolves with the
+timing plus whatever the function returned, in `result`.
+
+```js
+const perf = require('execution-time')();
+
+const outcome = await perf.measure(async () => {
+  return await fetchSomething();
+});
+console.log(outcome.result);  // what the function returned
+console.log(outcome.time);    // in milliseconds
+console.log(outcome.words);   // in words
+```
+
+Pass a name first if you want one: `perf.measure('apiCall', fn)`. Inside a
+named measure you can call `perf.lap('apiCall', '...')` and the laps come
+back on the outcome. If the function throws or rejects, `measure` rethrows
+the same error with the timing attached as `error.executionTime`.
+
 ### If you dont care about results but just want to print results
 
 Sample usage with debug
