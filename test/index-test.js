@@ -34,25 +34,20 @@ describe('index.js', () => {
       }, 1200);
     });
     
-    it('should return words', (done) => {
-      executionTime.start(); 
+    it('should return words', () => {
+      executionTime.start();
       executionTime.start('venkat');
-      setTimeout(function() {
-          const result = executionTime.stop();
+      const check = (name, delay) => new Promise((resolve) => {
+        setTimeout(function() {
+          const result = executionTime.stop(name);
           expect(result.time).to.be.ok();
           expect(result.words).to.be.ok();
           expect(result.preciseWords).to.be.ok();
           expect(result.verboseWords).to.be.ok();
-          done();
-      }, 1000);
-      setTimeout(function() {
-          const result = executionTime.stop('venkat');
-          expect(result.time).to.be.ok();
-          expect(result.words).to.be.ok();
-          expect(result.preciseWords).to.be.ok();
-          expect(result.verboseWords).to.be.ok();
-          done();
-      }, 1200);
+          resolve();
+        }, delay);
+      });
+      return Promise.all([check(undefined, 1000), check('venkat', 1200)]);
     });
     
   });
