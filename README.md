@@ -1,6 +1,6 @@
 # execution-time
 
-[![Build Status](https://travis-ci.org/svenkatreddy/execution-time.svg?branch=master)](https://travis-ci.org/svenkatreddy/execution-time)
+[![CI](https://github.com/svenkatreddy/execution-time/actions/workflows/ci.yml/badge.svg)](https://github.com/svenkatreddy/execution-time/actions/workflows/ci.yml)
 
 [![NPM](https://nodei.co/npm/execution-time.png?stars=true)](https://nodei.co/npm/execution-time/)
 

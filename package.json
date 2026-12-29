@@ -1,7 +1,7 @@
 {
   "name": "execution-time",
   "version": "1.4.1",
-  "description": "ultility to measure execution time",
+  "description": "utility to measure execution time",
   "main": "index.js",
   "scripts": {
     "test": "NODE_ENV=test NODE_PATH=./ mocha test/**/*-test.js"
@@ -25,11 +25,21 @@
   },
   "homepage": "https://github.com/svenkatreddy/execution-time#readme",
   "devDependencies": {
-    "mocha": "^10.0.0",
-    "sinon": "^14.0.1",
+    "mocha": "^12.0.3",
+    "sinon": "^22.1.0",
     "ultimate-chai": "^4.1.1"
   },
   "dependencies": {
     "pretty-hrtime": "^1.0.3"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "index.js"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }
