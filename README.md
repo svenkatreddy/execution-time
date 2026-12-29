@@ -73,6 +73,12 @@ again clears its laps.
 `measure` times a sync or async function for you and resolves with the
 timing plus whatever the function returned, in `result`.
 
+If the function throws or rejects, the same error is rethrown with the
+timing attached as `error.executionTime`. A thrown value that cannot
+carry a property, like a string or a frozen error, comes back wrapped
+in an `Error` with the original value as its `cause` and the timing
+attached to the wrapper.
+
 ```js
 const perf = require('execution-time')();
 

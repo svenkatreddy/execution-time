@@ -146,6 +146,12 @@ describe('measure', () => {
     expect(caught.executionTime.time).to.be.at.least(0);
   });
 
+  it('treats an empty name as the default timer', async () => {
+    const outcome = await perf.measure('', () => 7);
+    expect(outcome.name).to.equal('default');
+    expect(outcome.result).to.equal(7);
+  });
+
   it('rejects when there is no function to time', async () => {
     let caught;
     try {

@@ -104,6 +104,7 @@ const performance = (logInstance) => {
       const now = process.hrtime();
       entry = {startAt: now, lastLapAt: now, laps: []};
     } else {
+      name = name || defaultName;
       start(name);
       entry = namedPerformances[name];
     }
