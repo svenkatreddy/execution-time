@@ -4,7 +4,6 @@ const prettyHrtime = require('pretty-hrtime');
 
 const namedPerformances = {};
 const defaultName = 'default';
-let measureCount = 0;
 
 const toResult = (diff) => {
   return {
@@ -32,9 +31,7 @@ const performance = (logInstance) => {
     }
   };
 
-  const stop = (name) => {
-    name = name || defaultName;
-    const entry = getEntry(name);
+  const stopEntry = (name, entry) => {
     const result = toResult(process.hrtime(entry.startAt));
     if (logInstance) {
       logInstance('Total Time:' + result.time);
@@ -48,6 +45,11 @@ const performance = (logInstance) => {
       verboseWords: result.verboseWords,
       laps: entry.laps.slice()
     };
+  };
+
+  const stop = (name) => {
+    name = name || defaultName;
+    return stopEntry(name, getEntry(name));
   };
 
   // Records a split without stopping the timer. The first argument is the
@@ -81,26 +83,49 @@ const performance = (logInstance) => {
   // measure('apiCall', fn). Resolves with the timing fields from stop()
   // plus a result field holding whatever fn returned. If fn throws or
   // rejects, the same error is rethrown with the timing attached as
-  // error.executionTime.
+  // error.executionTime. Errors that cannot carry a property, like a
+  // thrown string or a frozen error, come back wrapped in an Error with
+  // the original as its cause and the timing attached.
   const measure = async (name, fn) => {
+    let unnamed = false;
     if (typeof name === 'function') {
       fn = name;
-      // A unique internal name keeps concurrent unnamed measures apart.
-      name = 'measure-' + (++measureCount);
+      name = 'measure';
+      unnamed = true;
     }
     if (typeof fn !== 'function') {
       throw new TypeError('measure expects a function to time');
     }
-    start(name);
+    // Unnamed measures keep their entry private, so they cannot collide
+    // with a caller timer or pile up in the shared map. Named measures go
+    // in the map so lap() can find them, and are removed when done.
+    let entry;
+    if (unnamed) {
+      const now = process.hrtime();
+      entry = {startAt: now, lastLapAt: now, laps: []};
+    } else {
+      start(name);
+      entry = namedPerformances[name];
+    }
     try {
       const result = await fn();
-      return Object.assign(stop(name), {result: result});
+      return Object.assign(stopEntry(name, entry), {result: result});
     } catch (err) {
-      const timing = stop(name);
-      if (err && typeof err === 'object') {
+      const timing = stopEntry(name, entry);
+      try {
         err.executionTime = timing;
+      } catch (attachError) {
+        // Primitive and frozen errors cannot carry the timing. Wrap them
+        // so the timing is not lost, keeping the original as the cause.
+        const wrapped = new Error('measured function failed', {cause: err});
+        wrapped.executionTime = timing;
+        throw wrapped;
       }
       throw err;
+    } finally {
+      if (!unnamed && namedPerformances[name] === entry) {
+        delete namedPerformances[name];
+      }
     }
   };
 

@@ -113,7 +113,37 @@ describe('measure', () => {
     expect(slow.result).to.equal('slow');
     expect(fast.result).to.equal('fast');
     expect(slow.time).to.be.above(fast.time);
-    expect(slow.name).to.not.equal(fast.name);
+  });
+
+  it('does not touch a caller timer named like an internal one', async () => {
+    perf.start('measure-1');
+    await perf.measure(async () => { await sleep(10); });
+    const results = perf.stop('measure-1');
+    expect(results.name).to.equal('measure-1');
+  });
+
+  it('wraps a thrown string so the timing is not lost', async () => {
+    let caught;
+    try {
+      await perf.measure(() => { throw 'boom'; });
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).to.be.an.instanceof(Error);
+    expect(caught.cause).to.equal('boom');
+    expect(caught.executionTime.time).to.be.at.least(0);
+  });
+
+  it('wraps a frozen error instead of replacing it', async () => {
+    const frozen = Object.freeze(new Error('frozen'));
+    let caught;
+    try {
+      await perf.measure(() => { throw frozen; });
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught.cause).to.equal(frozen);
+    expect(caught.executionTime.time).to.be.at.least(0);
   });
 
   it('rejects when there is no function to time', async () => {

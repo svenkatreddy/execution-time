@@ -47,15 +47,19 @@ default timer, pass `undefined` as the name.
 ```js
 const perf = require('execution-time')();
 
-perf.start('import');
-await readFile();
-const read = perf.lap('import', 'read');   // read.time is the split
-await parse();
-perf.lap('import', 'parse');
+async function main() {
+  perf.start('import');
+  await readFile();
+  const read = perf.lap('import', 'read');   // read.time is the split
+  await parse();
+  perf.lap('import', 'parse');
 
-const results = perf.stop('import');
-console.log(results.time);        // total time in milliseconds
-console.log(results.laps);        // [{label: 'read', time, totalTime, words, ...}, ...]
+  const results = perf.stop('import');
+  console.log(results.time);        // total time in milliseconds
+  console.log(results.laps);        // [{label: 'read', time, totalTime, words, ...}, ...]
+}
+
+main();
 ```
 
 Each lap has `label`, `time` (since the previous lap, or since start for
@@ -72,12 +76,16 @@ timing plus whatever the function returned, in `result`.
 ```js
 const perf = require('execution-time')();
 
-const outcome = await perf.measure(async () => {
-  return await fetchSomething();
-});
-console.log(outcome.result);  // what the function returned
-console.log(outcome.time);    // in milliseconds
-console.log(outcome.words);   // in words
+async function main() {
+  const outcome = await perf.measure(async () => {
+    return await fetchSomething();
+  });
+  console.log(outcome.result);  // what the function returned
+  console.log(outcome.time);    // in milliseconds
+  console.log(outcome.words);   // in words
+}
+
+main();
 ```
 
 Pass a name first if you want one: `perf.measure('apiCall', fn)`. Inside a
