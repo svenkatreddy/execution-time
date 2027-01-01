@@ -27,15 +27,7 @@ import executionTime from 'execution-time';
 const perf = executionTime();
 ```
 
-Both give you the same thing. Named import works too:
-
 ```js
-import { executionTime } from 'execution-time';
-```
-
-```js
-const perf = require('execution-time')();
-
 // At beginning of your code
 perf.start();
 
