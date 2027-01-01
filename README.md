@@ -77,6 +77,15 @@ console.log(results.laps);     // one entry per lap: { label, time, totalTime, w
 `time` on a lap is that step alone. `totalTime` is everything since
 `start`. Starting the same timer again clears its laps.
 
+`results.laps` looks like this:
+
+```js
+[
+  { label: 'read',  time: 30.8, totalTime: 31.2, words: '31 ms', preciseWords: '30.8 ms', verboseWords: '...' },
+  { label: 'parse', time: 20.9, totalTime: 51.8, words: '21 ms', preciseWords: '20.9 ms', verboseWords: '...' }
+]
+```
+
 ### Measure a function
 
 Give `measure` a function. It runs it, times it, and gives you back
