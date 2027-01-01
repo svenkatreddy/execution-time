@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>execution-time - measure how long your code takes</title>
+<meta name="description" content="A tiny Node.js utility to measure execution time. Start, lap, stop, measure. Works with require and import.">
+<style>
+:root{--bg:#0b0f14;--card:#121922;--line:#22303f;--text:#e8eef4;--muted:#93a5b5;--accent:#ffb454;--accent2:#57d9a3;--code:#0d141c}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding:24px 18px 64px}
+header{padding:56px 0 8px;text-align:center}
+h1{font-size:clamp(2rem,6vw,3.2rem);margin:0 0 8px;letter-spacing:-.02em}
+h1 .dot{color:var(--accent)}
+.tag{color:var(--muted);font-size:1.1rem;margin:0 auto 26px;max-width:560px}
+.install{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.install code{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:1rem;overflow-x:auto;max-width:100%}
+button{background:var(--accent);color:#1a1206;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer;font-size:1rem}
+button.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:default}
+.links a{color:var(--accent2);margin:0 10px}
+section{margin-top:44px}
+h2{font-size:1.5rem;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font-size:.92rem;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.k{color:#7cc7ff}.s{color:#ffd479}.c{color:#6b7f8f}.f{color:var(--accent2)}
+.clock{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(2.2rem,8vw,3.4rem);text-align:center;padding:10px 0 2px;color:var(--accent)}
+.clock small{display:block;font-size:.85rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+td.num{font-family:ui-monospace,Menlo,monospace;text-align:right}
+th.num{text-align:right}
+.bar{height:8px;border-radius:99px;background:var(--accent2);min-width:2px}
+.empty{color:var(--muted);text-align:center;padding:14px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}}
+.result{font-family:ui-monospace,Menlo,monospace;background:var(--code);border:1px solid var(--line);border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-word;font-size:.9rem}
+footer{margin-top:56px;text-align:center;color:var(--muted);font-size:.92rem}
+footer a{color:var(--accent2)}
+.note{font-size:.9rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>execution-time<span class="dot">.</span></h1>
+<p class="tag">Measure how long your code takes. Start a timer, mark laps along the way, stop it. That is the whole API.</p>
+<div class="install"><code>npm install execution-time</code><button id="copyBtn" type="button">Copy</button></div>
+<p class="links"><a href="https://github.com/svenkatreddy/execution-time">GitHub</a><a href="https://www.npmjs.com/package/execution-time">npm</a></p>
+</header>
+
+<section>
+<h2>Try it right here</h2>
+<p class="sub">This demo runs the same start, lap, stop idea live in your browser. Press start, hit lap a few times, then stop.</p>
+<div class="card">
+<div class="clock"><span id="clock">0.0</span> ms<small id="clockState">ready</small></div>
+<div class="row">
+<button id="startBtn" type="button">Start</button>
+<button id="lapBtn" type="button" class="ghost" disabled>Lap</button>
+<button id="stopBtn" type="button" class="ghost" disabled>Stop</button>
+<button id="resetBtn" type="button" class="ghost">Reset</button>
+</div>
+<div id="lapArea"><p class="empty">No laps yet.</p></div>
+<div id="stopResult"></div>
+</div>
+<p class="note">The npm package times Node.js code with process.hrtime. This page uses performance.now so you can feel the API without installing anything.</p>
+</section>
+
+<section>
+<h2>Measure a function</h2>
+<p class="sub">Give measure a function. It runs it, times it, and hands back the result and the time together. This one simulates a slow API call.</p>
+<div class="card">
+<div class="row" style="justify-content:flex-start;margin-top:0">
+<button id="measureBtn" type="button">Run measure demo</button>
+<span id="measureState" class="note"></span>
+</div>
+<div class="result" id="measureOut">outcome will appear here</div>
+</div>
+<pre><code><span class="k">const</span> perf = <span class="f">require</span>(<span class="s">'execution-time'</span>)();
+
+<span class="k">const</span> outcome = <span class="k">await</span> perf.<span class="f">measure</span>(<span class="k">async</span> () =&gt; {
+  <span class="k">return</span> <span class="k">await</span> <span class="f">fetchSomething</span>();
+});
+
+console.<span class="f">log</span>(outcome.result);  <span class="c">// what the function returned</span>
+console.<span class="f">log</span>(outcome.time);    <span class="c">// how long it took, in milliseconds</span>
+console.<span class="f">log</span>(outcome.words);   <span class="c">// the same time, in words</span></code></pre>
+</section>
+
+<section>
+<h2>Use it in your code</h2>
+<div class="grid">
+<div>
+<p class="sub">CommonJS</p>
+<pre><code><span class="k">const</span> perf = <span class="f">require</span>(<span class="s">'execution-time'</span>)();
+
+perf.<span class="f">start</span>();
+<span class="c">// your code here</span>
+<span class="k">const</span> results = perf.<span class="f">stop</span>();
+console.<span class="f">log</span>(results.time);   <span class="c">// milliseconds</span>
+console.<span class="f">log</span>(results.words);  <span class="c">// like "52 ms"</span></code></pre>
+</div>
+<div>
+<p class="sub">ES modules</p>
+<pre><code><span class="k">import</span> { executionTime } <span class="k">from</span> <span class="s">'execution-time'</span>;
+
+<span class="k">const</span> perf = <span class="f">executionTime</span>();
+
+perf.<span class="f">start</span>(<span class="s">'apiCall'</span>);
+<span class="c">// your code here</span>
+<span class="k">const</span> results = perf.<span class="f">stop</span>(<span class="s">'apiCall'</span>);
+console.<span class="f">log</span>(results.preciseWords);</code></pre>
+</div>
+</div>
+</section>
+
+<section>
+<h2>Laps: one timer, many checkpoints</h2>
+<p class="sub">Lap tells you how long each step took, without stopping the timer.</p>
+<pre><code>perf.<span class="f">start</span>(<span class="s">'import'</span>);
+
+<span class="k">await</span> <span class="f">readFile</span>();
+perf.<span class="f">lap</span>(<span class="s">'import'</span>, <span class="s">'read'</span>);    <span class="c">// how long reading took</span>
+
+<span class="k">await</span> <span class="f">parse</span>();
+perf.<span class="f">lap</span>(<span class="s">'import'</span>, <span class="s">'parse'</span>);   <span class="c">// how long parsing took</span>
+
+<span class="k">const</span> results = perf.<span class="f">stop</span>(<span class="s">'import'</span>);
+console.<span class="f">log</span>(results.time);  <span class="c">// total time in milliseconds</span>
+console.<span class="f">log</span>(results.laps);  <span class="c">// plain JSON, one entry per lap</span></code></pre>
+<div class="result">results.laps
+[
+  { label: 'read',  time: 30.8, totalTime: 31.2, words: '31 ms' },
+  { label: 'parse', time: 20.9, totalTime: 51.8, words: '21 ms' }
+]</div>
+<p class="note">time on a lap is that step alone. totalTime is everything since start.</p>
+</section>
+
+<section>
+<h2>Just want it printed?</h2>
+<p class="sub">Pass a logger and stop prints for you. Works with console.log and debug.</p>
+<pre><code><span class="k">const</span> perf = <span class="f">require</span>(<span class="s">'execution-time'</span>)(console.log);
+
+perf.<span class="f">start</span>();
+<span class="c">// your code here</span>
+perf.<span class="f">stop</span>();  <span class="c">// prints: Total Time:52.1</span></code></pre>
+</section>
+
+<footer>
+<p>execution-time is open source under the ISC license. <a href="https://github.com/svenkatreddy/execution-time">Star it on GitHub</a> if it saved you a console.time cleanup.</p>
+</footer>
+</div>
+<script>
+// Same shape as the package, performance.now instead of process.hrtime.
+function executionTime(){
+  const timers={};
+  const words=ms=>ms<1000?Math.round(ms)+' ms':(ms/1000).toFixed(2)+' s';
+  return {
+    start(name){name=name||'default';const now=performance.now();timers[name]={startAt:now,lastLapAt:now,laps:[]};}
+    ,lap(name,label){name=name||'default';const t=timers[name];const now=performance.now();
+      const lap={label:label||'lap '+(t.laps.length+1),time:now-t.lastLapAt,totalTime:now-t.startAt,words:words(now-t.lastLapAt)};
+      t.lastLapAt=now;t.laps.push(lap);return lap;}
+    ,stop(name){name=name||'default';const t=timers[name];const time=performance.now()-t.startAt;
+      return {name,time,words:words(time),laps:t.laps.slice()};}
+    ,async measure(fn){const start=performance.now();const result=await fn();const time=performance.now()-start;
+      return {result,time,words:words(time)};}
+  };
+}
+const perf=executionTime();
+const $=id=>document.getElementById(id);
+let running=false,raf=0,startAt=0,laps=[];
+function tick(){ if(!running)return; $('clock').textContent=(performance.now()-startAt).toFixed(1); raf=requestAnimationFrame(tick); }
+function renderLaps(){
+  if(!laps.length){$('lapArea').innerHTML='<p class="empty">No laps yet.</p>';return;}
+  const max=Math.max(...laps.map(l=>l.time),1);
+  $('lapArea').innerHTML='<table><tr><th>Lap</th><th></th><th class="num">Step</th><th class="num">Total</th></tr>'+
+    laps.map(l=>'<tr><td>'+l.label+'</td><td style="width:38%"><div class="bar" style="width:'+Math.max(2,l.time/max*100)+'%"></div></td><td class="num">'+l.time.toFixed(1)+' ms</td><td class="num">'+l.totalTime.toFixed(1)+' ms</td></tr>').join('')+'</table>';
+}
+$('startBtn').onclick=()=>{perf.start('demo');startAt=performance.now();laps=[];running=true;
+  $('stopResult').innerHTML='';$('clockState').textContent='running';
+  $('startBtn').disabled=true;$('lapBtn').disabled=false;$('stopBtn').disabled=false;renderLaps();tick();};
+$('lapBtn').onclick=()=>{laps.push(perf.lap('demo'));renderLaps();};
+$('stopBtn').onclick=()=>{const r=perf.stop('demo');running=false;cancelAnimationFrame(raf);
+  $('clock').textContent=r.time.toFixed(1);$('clockState').textContent='stopped: '+r.words;
+  $('startBtn').disabled=false;$('lapBtn').disabled=true;$('stopBtn').disabled=true;
+  $('stopResult').innerHTML='<div class="result" style="margin-top:14px">'+JSON.stringify(r,null,2)+'</div>';};
+$('resetBtn').onclick=()=>{running=false;cancelAnimationFrame(raf);laps=[];$('clock').textContent='0.0';
+  $('clockState').textContent='ready';$('stopResult').innerHTML='';
+  $('startBtn').disabled=false;$('lapBtn').disabled=true;$('stopBtn').disabled=true;renderLaps();};
+$('measureBtn').onclick=async()=>{$('measureBtn').disabled=true;$('measureState').textContent='running simulated fetch...';
+  const outcome=await perf.measure(async()=>{await new Promise(r=>setTimeout(r,600+Math.random()*700));return {user:'ada',posts:42};});
+  $('measureOut').textContent=JSON.stringify(outcome,null,2);
+  $('measureState').textContent='done in '+outcome.words;$('measureBtn').disabled=false;};
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText('npm install execution-time');$('copyBtn').textContent='Copied';setTimeout(()=>$('copyBtn').textContent='Copy',1600);}catch(e){}};
+</script>
+</body>
+</html>
