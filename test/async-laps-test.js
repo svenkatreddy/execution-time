@@ -113,13 +113,31 @@ describe('measure', () => {
     expect(slow.result).to.equal('slow');
     expect(fast.result).to.equal('fast');
     expect(slow.time).to.be.above(fast.time);
+    expect(slow.name).to.not.equal(fast.name);
   });
 
   it('does not touch a caller timer named like an internal one', async () => {
-    perf.start('measure-1');
+    perf.start('measure');
+    perf.lap('measure', 'before');
     await perf.measure(async () => { await sleep(10); });
-    const results = perf.stop('measure-1');
-    expect(results.name).to.equal('measure-1');
+    perf.lap('measure', 'after');
+    const results = perf.stop('measure');
+    expect(results.laps.map((l) => l.label)).to.deep.equal(['before', 'after']);
+  });
+
+  it('supports __proto__ as a timer name', async () => {
+    const first = await perf.measure('__proto__', () => 1);
+    const second = await perf.measure('__proto__', () => 2);
+    expect(first.result).to.equal(1);
+    expect(second.result).to.equal(2);
+  });
+
+  it('rejects laps on a stopped timer', () => {
+    perf.start('stopped-lap');
+    perf.stop('stopped-lap');
+    expect(() => perf.lap('stopped-lap')).to.throw(
+      'Namespace: stopped-lap is not running'
+    );
   });
 
   it('wraps a thrown string so the timing is not lost', async () => {

@@ -27,7 +27,8 @@
   "devDependencies": {
     "mocha": "^12.0.3",
     "sinon": "^22.1.0",
-    "ultimate-chai": "^4.1.1"
+    "ultimate-chai": "^4.1.1",
+    "chai": "^6.3.0"
   },
   "dependencies": {
     "pretty-hrtime": "^1.0.3"

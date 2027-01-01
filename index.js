@@ -2,7 +2,9 @@
 
 const prettyHrtime = require('pretty-hrtime');
 
-const namedPerformances = {};
+// Null prototype so names like __proto__ are ordinary timers.
+const namedPerformances = Object.create(null);
+let measureCounter = 0;
 const defaultName = 'default';
 
 const toResult = (diff) => {
@@ -61,6 +63,9 @@ const performance = (logInstance) => {
   const lap = (name, label) => {
     name = name || defaultName;
     const entry = getEntry(name);
+    if (!entry.running) {
+      throw new Error('Namespace: ' + name + ' is not running');
+    }
     const now = process.hrtime();
     const split = toResult(process.hrtime(entry.lastLapAt));
     const total = toResult(process.hrtime(entry.startAt));
@@ -93,7 +98,8 @@ const performance = (logInstance) => {
     let unnamed = false;
     if (typeof name === 'function') {
       fn = name;
-      name = 'measure';
+      measureCounter += 1;
+      name = 'measure-' + measureCounter;
       unnamed = true;
     }
     if (typeof fn !== 'function') {

@@ -35,14 +35,18 @@ describe('backward compatibility', () => {
     perf.start('compat-log');
     perf.stop('compat-log');
     expect(logs).to.have.lengthOf(1);
-    expect(logs[0]).to.match(/^Total Time:\d/);
+    expect(logs[0]).to.match(/^Total Time:\d+(?:\.\d+)?$/);
   });
 
   it('unknown timer throws the same error as before', () => {
     const perf = executionTime();
-    expect(() => perf.stop('compat-missing')).to.throw(
-      'Namespace: compat-missing doesnt exist'
-    );
+    let caught;
+    try {
+      perf.stop('compat-missing');
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught.message).to.equal('Namespace: compat-missing doesnt exist');
   });
 
   it('stop can be called twice, as before', () => {
