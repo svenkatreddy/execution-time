@@ -3,6 +3,16 @@
   "version": "1.5.0",
   "description": "utility to measure execution time",
   "main": "index.js",
+  "exports": {
+    ".": {
+      "import": "./index.mjs",
+      "require": "./index.js",
+      "default": "./index.js"
+    },
+    "./index.js": "./index.js",
+    "./index.mjs": "./index.mjs",
+    "./package.json": "./package.json"
+  },
   "scripts": {
     "test": "NODE_ENV=test NODE_PATH=./ mocha test/**/*-test.js"
   },
@@ -36,7 +46,8 @@
     "node": ">=22"
   },
   "files": [
-    "index.js"
+    "index.js",
+    "index.mjs"
   ],
   "publishConfig": {
     "access": "public",
