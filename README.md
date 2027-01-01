@@ -27,6 +27,8 @@ import { executionTime } from 'execution-time';
 const perf = executionTime();
 ```
 
+Then time your code:
+
 ```js
 // At beginning of your code
 perf.start();
@@ -53,64 +55,49 @@ console.log(results.preciseWords);  // in words
 
 ### Laps
 
-Record split times along the way without stopping the timer. The first
-argument is the timer name, the second is an optional label. For the
-default timer, pass `undefined` as the name.
+One timer, many checkpoints. `lap` tells you how long each step took,
+without stopping the timer.
 
 ```js
 const perf = require('execution-time')();
 
-async function main() {
-  perf.start('import');
-  await readFile();
-  const read = perf.lap('import', 'read');   // read.time is the split
-  await parse();
-  perf.lap('import', 'parse');
+perf.start('import');
 
-  const results = perf.stop('import');
-  console.log(results.time);        // total time in milliseconds
-  console.log(results.laps);        // [{label: 'read', time, totalTime, words, ...}, ...]
-}
+await readFile();
+perf.lap('import', 'read');    // how long reading took
 
-main();
+await parse();
+perf.lap('import', 'parse');   // how long parsing took
+
+const results = perf.stop('import');
+console.log(results.time);     // total time in milliseconds
+console.log(results.laps);     // one entry per lap: { label, time, totalTime, words }
 ```
 
-Each lap has `label`, `time` (since the previous lap, or since start for
-the first one), `totalTime` (since start), and the same `words`,
-`preciseWords` and `verboseWords` fields that `stop()` returns, describing
-the split. `stop()` now also returns the recorded `laps`. Starting a timer
-again clears its laps.
+`time` on a lap is that step alone. `totalTime` is everything since
+`start`. Starting the same timer again clears its laps.
 
 ### Measure a function
 
-`measure` times a sync or async function for you and resolves with the
-timing plus whatever the function returned, in `result`.
-
-If the function throws or rejects, the same error is rethrown with the
-timing attached as `error.executionTime`. A thrown value that cannot
-carry a property, like a string or a frozen error, comes back wrapped
-in an `Error` with the original value as its `cause` and the timing
-attached to the wrapper.
+Give `measure` a function. It runs it, times it, and gives you back
+the result and the time together.
 
 ```js
 const perf = require('execution-time')();
 
-async function main() {
-  const outcome = await perf.measure(async () => {
-    return await fetchSomething();
-  });
-  console.log(outcome.result);  // what the function returned
-  console.log(outcome.time);    // in milliseconds
-  console.log(outcome.words);   // in words
-}
+const outcome = await perf.measure(async () => {
+  return await fetchSomething();
+});
 
-main();
+console.log(outcome.result);  // what the function returned
+console.log(outcome.time);    // how long it took, in milliseconds
+console.log(outcome.words);   // the same time, in words
 ```
 
-Pass a name first if you want one: `perf.measure('apiCall', fn)`. Inside a
-named measure you can call `perf.lap('apiCall', '...')` and the laps come
-back on the outcome. If the function throws or rejects, `measure` rethrows
-the same error with the timing attached as `error.executionTime`.
+Want a name on it? `perf.measure('apiCall', fn)`.
+
+If the function throws, you get the same error back, with the timing
+attached as `error.executionTime`.
 
 ### If you dont care about results but just want to print results
 
