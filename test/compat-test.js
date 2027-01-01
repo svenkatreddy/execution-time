@@ -1,4 +1,4 @@
-const { expect } = require('chai');
+const assert = require('node:assert/strict');
 const executionTime = require('../');
 
 // Backward compatibility contract. Many repos depend on this package,
@@ -8,25 +8,25 @@ const executionTime = require('../');
 describe('backward compatibility', () => {
   it('keeps start and stop on the returned object', () => {
     const perf = executionTime();
-    expect(perf.start).to.be.a('function');
-    expect(perf.stop).to.be.a('function');
+    assert.equal(typeof perf.start, 'function');
+    assert.equal(typeof perf.stop, 'function');
   });
 
   it('stop returns every field it always returned', () => {
     const perf = executionTime();
     perf.start('compat-fields');
     const result = perf.stop('compat-fields');
-    expect(result.name).to.equal('compat-fields');
-    expect(result.time).to.be.a('number');
-    expect(result.words).to.be.a('string');
-    expect(result.preciseWords).to.be.a('string');
-    expect(result.verboseWords).to.be.a('string');
+    assert.equal(result.name, 'compat-fields');
+    assert.equal(typeof result.time, 'number');
+    assert.equal(typeof result.words, 'string');
+    assert.equal(typeof result.preciseWords, 'string');
+    assert.equal(typeof result.verboseWords, 'string');
   });
 
   it('default timer works with no name, as before', () => {
     const perf = executionTime();
     perf.start();
-    expect(perf.stop().name).to.equal('default');
+    assert.equal(perf.stop().name, 'default');
   });
 
   it('logs Total Time exactly like before', () => {
@@ -34,8 +34,8 @@ describe('backward compatibility', () => {
     const perf = executionTime((msg) => logs.push(msg));
     perf.start('compat-log');
     perf.stop('compat-log');
-    expect(logs).to.have.lengthOf(1);
-    expect(logs[0]).to.match(/^Total Time:\d+(?:\.\d+)?$/);
+    assert.equal(logs.length, 1);
+    assert.match(logs[0], /^Total Time:\d+(?:\.\d+)?$/);
   });
 
   it('unknown timer throws the same error as before', () => {
@@ -46,29 +46,29 @@ describe('backward compatibility', () => {
     } catch (err) {
       caught = err;
     }
-    expect(caught.message).to.equal('Namespace: compat-missing doesnt exist');
+    assert.equal(caught.message, 'Namespace: compat-missing doesnt exist');
   });
 
   it('stop can be called twice, as before', () => {
     const perf = executionTime();
     perf.start('compat-twice');
-    expect(perf.stop('compat-twice').time).to.be.a('number');
-    expect(perf.stop('compat-twice').time).to.be.a('number');
+    assert.equal(typeof perf.stop('compat-twice').time, 'number');
+    assert.equal(typeof perf.stop('compat-twice').time, 'number');
   });
 
   it('restarting a timer resets it, as before', () => {
     const perf = executionTime();
     perf.start('compat-restart');
     perf.start('compat-restart');
-    expect(perf.stop('compat-restart').time).to.be.a('number');
+    assert.equal(typeof perf.stop('compat-restart').time, 'number');
   });
 
   it('named timers stay independent', () => {
     const perf = executionTime();
     perf.start('compat-a');
     perf.start('compat-b');
-    expect(perf.stop('compat-a').name).to.equal('compat-a');
-    expect(perf.stop('compat-b').name).to.equal('compat-b');
+    assert.equal(perf.stop('compat-a').name, 'compat-a');
+    assert.equal(perf.stop('compat-b').name, 'compat-b');
   });
 
   it('measure refuses to clobber a running timer', async () => {
@@ -80,8 +80,8 @@ describe('backward compatibility', () => {
     } catch (err) {
       caught = err;
     }
-    expect(caught.message).to.equal('Namespace: compat-measure already exists');
+    assert.equal(caught.message, 'Namespace: compat-measure already exists');
     // The original timer is untouched and still stoppable.
-    expect(perf.stop('compat-measure').time).to.be.a('number');
+    assert.equal(typeof perf.stop('compat-measure').time, 'number');
   });
 });
