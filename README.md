@@ -22,7 +22,7 @@ const perf = require('execution-time')();
 ES modules:
 
 ```js
-import executionTime from 'execution-time';
+import { executionTime } from 'execution-time';
 
 const perf = executionTime();
 ```

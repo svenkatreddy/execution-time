@@ -75,6 +75,7 @@ describe('backward compatibility', () => {
 
   it('works through require and through ESM import', () => {
     const entry = path.join(__dirname, '..', 'index.js');
+    const mjsEntry = path.join(__dirname, '..', 'index.mjs');
     const cjs = spawnSync(
       process.execPath,
       ['-e', 'const p=require(' + JSON.stringify(entry) + ')(); p.start("x"); console.log(p.stop("x").name)'],
@@ -84,7 +85,7 @@ describe('backward compatibility', () => {
     assert.equal(cjs.stdout.trim(), 'x');
     const esm = spawnSync(
       process.execPath,
-      ['--input-type=module', '-e', 'import executionTime from ' + JSON.stringify(entry) + '; const p=executionTime(); p.start("y"); console.log(p.stop("y").name)'],
+      ['--input-type=module', '-e', 'import { executionTime } from ' + JSON.stringify(mjsEntry) + '; const p=executionTime(); p.start("y"); console.log(p.stop("y").name)'],
       { encoding: 'utf8' }
     );
     assert.equal(esm.status, 0, esm.stderr);
