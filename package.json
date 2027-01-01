@@ -9,6 +9,11 @@
       "require": "./index.js",
       "default": "./index.js"
     },
+    "./index": {
+      "import": "./index.mjs",
+      "require": "./index.js",
+      "default": "./index.js"
+    },
     "./index.js": "./index.js",
     "./index.mjs": "./index.mjs",
     "./package.json": "./package.json"

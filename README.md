@@ -103,7 +103,7 @@ console.log(outcome.time);    // how long it took, in milliseconds
 console.log(outcome.words);   // the same time, in words
 ```
 
-Want a name on it? `perf.measure('apiCall', fn)`.
+Want a name on it? `perf.measure('apiCall', fn)`. One named measure at a time per name, a second one with the same name while the first is running throws instead of mixing them up.
 
 If the function throws, you get the same error back, with the timing
 attached as `error.executionTime`.
