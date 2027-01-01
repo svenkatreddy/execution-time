@@ -90,6 +90,14 @@ describe('backward compatibility', () => {
     );
     assert.equal(esm.status, 0, esm.stderr);
     assert.equal(esm.stdout.trim(), 'y');
+    // The older path: default import straight from index.js.
+    const legacy = spawnSync(
+      process.execPath,
+      ['--input-type=module', '-e', 'import executionTime from ' + JSON.stringify(entry) + '; const p=executionTime(); p.start("z"); console.log(p.stop("z").name)'],
+      { encoding: 'utf8' }
+    );
+    assert.equal(legacy.status, 0, legacy.stderr);
+    assert.equal(legacy.stdout.trim(), 'z');
   });
 
   it('measure refuses to clobber a running timer', async () => {
