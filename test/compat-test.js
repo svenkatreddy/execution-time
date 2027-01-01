@@ -1,5 +1,7 @@
 const assert = require('node:assert/strict');
 const executionTime = require('../');
+const { spawnSync } = require('child_process');
+const path = require('path');
 
 // Backward compatibility contract. Many repos depend on this package,
 // so the old start/stop behaviour must not move: same names, same
@@ -69,6 +71,24 @@ describe('backward compatibility', () => {
     perf.start('compat-b');
     assert.equal(perf.stop('compat-a').name, 'compat-a');
     assert.equal(perf.stop('compat-b').name, 'compat-b');
+  });
+
+  it('works through require and through ESM import', () => {
+    const entry = path.join(__dirname, '..', 'index.js');
+    const cjs = spawnSync(
+      process.execPath,
+      ['-e', 'const p=require(' + JSON.stringify(entry) + ')(); p.start("x"); console.log(p.stop("x").name)'],
+      { encoding: 'utf8' }
+    );
+    assert.equal(cjs.status, 0, cjs.stderr);
+    assert.equal(cjs.stdout.trim(), 'x');
+    const esm = spawnSync(
+      process.execPath,
+      ['--input-type=module', '-e', 'import executionTime from ' + JSON.stringify(entry) + '; const p=executionTime(); p.start("y"); console.log(p.stop("y").name)'],
+      { encoding: 'utf8' }
+    );
+    assert.equal(esm.status, 0, esm.stderr);
+    assert.equal(esm.stdout.trim(), 'y');
   });
 
   it('measure refuses to clobber a running timer', async () => {
