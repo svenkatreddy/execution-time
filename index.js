@@ -28,6 +28,7 @@ const performance = (logInstance) => {
       startAt: now,
       lastLapAt: now,
       laps: [],
+      running: true,
     }
   };
 
@@ -49,7 +50,9 @@ const performance = (logInstance) => {
 
   const stop = (name) => {
     name = name || defaultName;
-    return stopEntry(name, getEntry(name));
+    const entry = getEntry(name);
+    entry.running = false;
+    return stopEntry(name, entry);
   };
 
   // Records a split without stopping the timer. The first argument is the
@@ -105,6 +108,11 @@ const performance = (logInstance) => {
       entry = {startAt: now, lastLapAt: now, laps: []};
     } else {
       name = name || defaultName;
+      // Never clobber a timer the caller already started under this
+      // name. That timer is theirs, measure has no business eating it.
+      if (namedPerformances[name] && namedPerformances[name].running) {
+        throw new Error('Namespace: ' + name + ' already exists');
+      }
       start(name);
       entry = namedPerformances[name];
     }
