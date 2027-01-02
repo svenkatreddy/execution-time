@@ -38,7 +38,7 @@
   "bugs": {
     "url": "https://github.com/svenkatreddy/execution-time/issues"
   },
-  "homepage": "https://github.com/svenkatreddy/execution-time#readme",
+  "homepage": "https://execution-time-js.vercel.app",
   "devDependencies": {
     "mocha": "^12.0.3",
     "sinon": "^22.1.0",
