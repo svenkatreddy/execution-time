@@ -6,6 +6,8 @@
 
 node.js utility to measure execution time in code
 
+Live demo and examples: https://execution-time-js.vercel.app
+
 ## Install
 ```shell
 npm install execution-time --save
